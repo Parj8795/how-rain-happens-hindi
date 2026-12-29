@@ -1,0 +1,5 @@
+node_modules/
+out/
+public/audio/narration.mp3
+public/audio/mouth-sync.json
+__pycache__/
