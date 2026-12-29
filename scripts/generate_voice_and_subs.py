@@ -19,8 +19,8 @@ STORY_PATH = ROOT / "src/config/story.ts"
 PUBLIC = ROOT / "public"
 AUDIO = PUBLIC / "audio"
 VOICE = "hi-IN-SwaraNeural"
-RATE = "+8%"
-PITCH = "+8Hz"
+RATE = "-2%"
+PITCH = "-2Hz"
 SAMPLE_RATE = 16_000
 
 
@@ -82,6 +82,7 @@ def require_tool(name: str) -> str:
 def generate_voice(lines: list[dict]) -> None:
     edge_tts = require_tool("edge-tts")
     ffmpeg = require_tool("ffmpeg")
+    espeak = shutil.which("espeak-ng")
     AUDIO.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(prefix="water-cycle-") as temporary:
@@ -89,17 +90,36 @@ def generate_voice(lines: list[dict]) -> None:
         clips = []
         for index, line in enumerate(lines):
             clip = temp / f"line-{index:02}.mp3"
-            subprocess.run(
-                [
-                    edge_tts,
-                    "--voice", VOICE,
-                    "--rate", RATE,
-                    "--pitch", PITCH,
-                    "--text", line["hindiText"],
-                    "--write-media", str(clip),
-                ],
-                check=True,
-            )
+            try:
+                subprocess.run(
+                    [
+                        edge_tts,
+                        "--voice", VOICE,
+                        f"--rate={RATE}",
+                        f"--pitch={PITCH}",
+                        "--text", line["hindiText"],
+                        "--write-media", str(clip),
+                    ],
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            except subprocess.CalledProcessError:
+                if not espeak:
+                    raise RuntimeError("Edge TTS is unreachable and espeak-ng is not installed.")
+                clip = temp / f"line-{index:02}.wav"
+                subprocess.run(
+                    [
+                        espeak,
+                        "-v", "hi+f2",
+                        "-s", "145",
+                        "-p", "58",
+                        "-a", "160",
+                        "-w", str(clip),
+                        line["hindiText"],
+                    ],
+                    check=True,
+                )
             clips.append(clip)
 
         # Put each same-voice line at its authored timestamp; gaps remain silent.

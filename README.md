@@ -19,7 +19,7 @@ npm run build:video
 The studio opens the `WaterCycleVideo` composition. The render command writes `out/how-rain-happens.mp4` at 1920×1080, 30 fps, for 75 seconds.
 If the browser download is unavailable but Chrome is already installed, pass its path explicitly, for example `npm run build:video -- --browser-executable /usr/bin/google-chrome`.
 
-The project includes `public/audio/fallback.wav`, a valid silent track so the animation and captions can be previewed and rendered offline before voice generation. To generate spoken Hindi, connect to the internet, install `edge-tts` (`python -m pip install edge-tts`), then run:
+The project includes `public/audio/fallback.wav` with a fixed Hindi women-style AI voice. The generator first uses Microsoft `hi-IN-SwaraNeural` when Edge TTS is reachable. If network access is unavailable, it falls back to the local `espeak-ng` Hindi women-style profile. Install optional tools with `python -m pip install edge-tts` and install `espeak-ng` on Linux, then run:
 
 ```bash
 python scripts/generate_voice_and_subs.py
